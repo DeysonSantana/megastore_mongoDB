@@ -30,7 +30,7 @@ app.get('/api/produtos', async (req, res) => {
         const produtos = await Produto.find().sort({createdAt: -1})
         res.json(produtos)
     } catch (error) {
-        res.status(500).json({mensagem: " Erro ao buscar produtos"})
+        res.status(500).json({mensagem: " Erro ao buscar produtos", error})
     }
 })
 
@@ -42,6 +42,30 @@ app.post('/api/produtos', async (req, res) =>{
         res.status(201).json(novoProduto)
     } catch (error) {
         res.status(400).json({mensagem: " Erro ao cadastrar produto", error})
+    }
+})
+
+// 3- Rota para Atualizar um produto (UPDATE)
+app.put('/api/produtos/:id', async (req, res) =>{
+    try {
+        const produtoAtualizado = await Produto.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            {new: true} //retorna o documento com as alterações
+        )
+        res.json(produtoAtualizado)
+    } catch (error) {
+        res.status(400).json({mensagem: 'Erro ao atualizar o produto', error})
+    }
+})
+
+// 4- Rota para excluir um produto (DELETE)
+app.delete('/api/produtos/:id', async (req, res) =>{
+    try {
+        await Produto.findByIdAndDelete(req.params.id)
+        res.json({mensagem: 'Produto removido com sucesso!'})
+    } catch (error) {
+        res.status(500).json({mensagem: 'Erro ao excluir um produto', error})
     }
 })
 
